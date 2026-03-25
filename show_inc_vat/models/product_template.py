@@ -10,7 +10,9 @@ class ProductTemplate(models.Model):
         # so they see prices inc. 25% VAT and can compare with Norwegian webshops.
         # The pricelist price is already resolved before this method is called,
         # so Norwegian visitors still see their own pricelist prices.
-        if request and getattr(request.geoip, 'country', None) and request.geoip.country.iso_code == 'NO':
+        geoip = getattr(request, 'geoip', None) if request else None
+        country = getattr(geoip, 'country', None) if geoip else None
+        if country and getattr(country, 'iso_code', None) == 'NO':
             taxes = product_taxes
         return super()._apply_taxes_to_price(
             price, currency, product_taxes, taxes, product_or_template, website
